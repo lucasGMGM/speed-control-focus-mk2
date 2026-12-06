@@ -72,7 +72,27 @@ En el Focus II, los botones del control crucero **no funcionan por CAN-bus dentr
 
 ## 4. Paso 1: Copias de seguridad de los módulos (ANTES de escribir)
 
-Creá una carpeta dedicada en la PC (por ejemplo `Backup_Focus2_Original`) y realizá ambos respaldos antes de modificar cualquier parámetro.
+El repositorio ya incluye carpetas organizadas por **software** y **módulo** para no mezclar respaldos originales con archivos editados:
+
+```text
+backups/
+├── forscan/
+│   ├── GEM/        ← GEM_original.abt
+│   ├── HEC/        ← HEC_original.abt
+│   └── PCM/        ← PCM_original.abt
+└── elmconfig/
+    ├── GEM/        ← GEM_page1_orig.elm, GEM_page2_orig.elm, GEM_page3_orig.elm
+    ├── HEC/        ← HEC_orig.elm
+    └── PCM/        ← PCM_VID_orig.elm + PCM_firmware_orig.bin
+
+modificados/
+├── GEM/            ← GEM_page3_crucero.elm
+├── HEC/            ← HEC_crucero.elm
+└── PCM/            ← PCM_VID_con_crucero.elm (obligatorio para cargar el VID-block)
+```
+
+> [!TIP]
+> **Flujo de trabajo en cada módulo:** **1. Leer** del auto → **2. Guardar backup original** en `backups/` → **3. Activar** la casilla del control crucero → **4. Guardar copia modificada** en `modificados/` → **5. Escribir** en el módulo.
 
 ### A) Respaldo As-Built en FORScan (GEM, HEC/IPC y PCM)
 1. Contacto en posición **II** (motor apagado).
@@ -83,7 +103,10 @@ Creá una carpeta dedicada en la PC (por ejemplo `Backup_Focus2_Original`) y rea
 
    ![Lista de módulos AS-BUILT en FORScan](images/01_forscan_modulos_asbuilt.png)
 
-   - Presioná **`Guardar todo`** (*Save All*) para exportar el archivo `.ab` (ej.: `GEM_original.ab`, `HEC_original.ab`, `PCM_original.ab`).
+   - Presioná **`Guardar todo`** (*Save All*) para exportar el archivo en la carpeta correspondiente:
+     - `backups/forscan/GEM/GEM_original.abt`
+     - `backups/forscan/HEC/HEC_original.abt`
+     - `backups/forscan/PCM/PCM_original.abt`
 
    ![Botón Save All en FORScan AS-BUILT](images/02_forscan_guardar_todo.png)
 
@@ -100,12 +123,12 @@ Creá una carpeta dedicada en la PC (por ejemplo `Backup_Focus2_Original`) y rea
 
 2. **Respaldo GEM (MS-CAN):**
    - Switch en **MS-CAN** → pestaña **`GEM`** → **`Configuration`**.
-   - Pulsá **`Read from GEM`** en cada página (`Page 1`, `Page 2`, `Page 3`) y luego **`Save to file`** (ej. `GEM_page3_orig.elm`).
+   - Pulsá **`Read from GEM`** en cada página (`Page 1`, `Page 2`, `Page 3`) y luego **`Save to file`** dentro de `backups/elmconfig/GEM/` (ej. `GEM_page1_orig.elm`, `GEM_page2_orig.elm`, `GEM_page3_orig.elm`).
 
    ![Lectura y respaldo de GEM Configuration en ELMConfig](images/05_elmconfig_gem_respaldo.png)
 
 3. **Respaldo HEC / Tablero (HS-CAN):**
-   - Switch en **HS-CAN** → pestaña **`HEC`** → **`Configuration`** → **`Read from HEC`** → **`Save to file`** (ej. `HEC_orig.elm`).
+   - Switch en **HS-CAN** → pestaña **`HEC`** → **`Configuration`** → **`Read from HEC`** → **`Save to file`** en `backups/elmconfig/HEC/HEC_orig.elm`.
 4. **Respaldo Configuración + Firmware completo de PCM (HS-CAN):**
    - Switch en **HS-CAN** → pestaña **`PCM`**.
    - En **`Information`**, pulsá **`Read`** y verificá el modelo exacto de tu PCM (ej. `ESU-411`, `ESU-418` o `ESU-131`).
@@ -116,8 +139,8 @@ Creá una carpeta dedicada en la PC (por ejemplo `Backup_Focus2_Original`) y rea
 
    ![Selector de tipo de PCM mostrando ESU-131 y ESU-411/418](images/08b_elmconfig_pcm_selector_esu.png)
 
-   - En **`Configuration`** → **`Read from PCM`** → **`Save to file`** (ej. `PCM_VID_orig.elm`).
-   - En **`Procedures`** → **`Page 2`** → **`Read firmware from PCM to BIN-file`** y guardalo como `PCM_firmware_orig.bin`.
+   - En **`Configuration`** → **`Read from PCM`** → **`Save to file`** en `backups/elmconfig/PCM/PCM_VID_orig.elm`.
+   - En **`Procedures`** → **`Page 2`** → **`Read firmware from PCM to BIN-file`** y guardalo en `backups/elmconfig/PCM/PCM_firmware_orig.bin`.
 
    ![Pestaña PCM Procedures Page 2 lectura y escritura de firmware](images/09_elmconfig_pcm_procedures_page2.png)
 
@@ -130,18 +153,20 @@ Creá una carpeta dedicada en la PC (por ejemplo `Backup_Focus2_Original`) y rea
 ### 1) Módulo GEM (Bus MS-CAN)
 1. Switch en **MS-CAN**.
 2. En ELMConfig: **`GEM`** → **`Configuration`** → **`Page 3`** (o la página correspondiente según versión de ELMConfig).
-3. Clic en **`Read from GEM`**.
+3. Clic en **`Read from GEM`** *(verificá que ya tenés el original guardado en `backups/elmconfig/GEM/`)*.
 4. Tildá **`Cruise Control Configuration`** (o *Cruise Control*).
-5. Clic en **`Write to GEM`**. El tablero puede reiniciarse brevemente.
+5. Clic en **`Save to file`** y guardá la copia editada en `modificados/GEM/GEM_page3_crucero.elm`.
+6. Clic en **`Write to GEM`**. El tablero puede reiniciarse brevemente.
 
 ![Habilitación de Cruise Control Configuration en GEM Page 3](images/06_elmconfig_gem_crucero.png)
 
 ### 2) Módulo HEC / Tablero (Bus HS-CAN)
 1. Switch en **HS-CAN**.
 2. En ELMConfig: **`HEC`** → **`Configuration`** → **`Page 1`**.
-3. Clic en **`Read from HEC`**.
+3. Clic en **`Read from HEC`** *(verificá que ya tenés el original guardado en `backups/elmconfig/HEC/`)*.
 4. Tildá **`Cruise Control Configuration`** (habilita el testigo visual en el cuadro de instrumentos).
-5. Clic en **`Write to HEC`**.
+5. Clic en **`Save to file`** y guardá la copia editada en `modificados/HEC/HEC_crucero.elm`.
+6. Clic en **`Write to HEC`**.
 
 ![Habilitación de Cruise Control Configuration en HEC Page 1](images/07_elmconfig_hec_crucero.png)
 
@@ -149,7 +174,7 @@ Creá una carpeta dedicada en la PC (por ejemplo `Backup_Focus2_Original`) y rea
 1. Switch en **HS-CAN** y verificá que esté seleccionado el **tipo exacto de PCM** leído previamente (`ESU-411` / `ESU-418` / `ESU-131`).
 2. En **`PCM`** → **`Configuration`** → **`Read from PCM`**.
 3. Tildá **`Integrated Speed Control`**.
-4. Guardá esta configuración modificada en un archivo nuevo mediante **`Save to file`** (ej. `PCM_VID_con_crucero.elm`).
+4. Guardá esta configuración modificada mediante **`Save to file`** en `modificados/PCM/PCM_VID_con_crucero.elm`.
 
 ![Opción Integrated Speed Control en PCM Configuration](images/10_elmconfig_pcm_integrated_speed_control.png)
 
@@ -157,8 +182,8 @@ Creá una carpeta dedicada en la PC (por ejemplo `Backup_Focus2_Original`) y rea
    - En algunas variantes permite escribir directo con **`Write to PCM`** desde `Configuration`.
    - En las **ESU-411 / ESU-418 / ESU-131**, el bloque VID suele estar protegido y arrojar error al escribir directo. En ese caso:
      1. Ingresá a **`PCM`** → **`Procedures`** → **`Page 2`** *(si ELMConfig v0.2.17c falla al escribir en la ESU, probar con ELMConfig **v0.2.10** para este paso)*.
-     2. Cargá tu firmware original con **`Load firmware from PHF/HEX/BIN-file`** (`PCM_firmware_orig.bin`).
-     3. Cargá tu configuración modificada con **`Load VID-block from file`** (`PCM_VID_con_crucero.elm`).
+     2. Cargá tu firmware original con **`Load firmware from PHF/HEX/BIN-file`** (`backups/elmconfig/PCM/PCM_firmware_orig.bin`).
+     3. Cargá tu configuración modificada con **`Load VID-block from file`** (`modificados/PCM/PCM_VID_con_crucero.elm`).
      4. Pulsá **`Write current firmware to PCM`**.
    - **Durante el flasheo:** aparecerá *"Avería de motor / Engine Malfunction"* en el display por la interrupción temporal de comunicación. **No apagues el contacto, no desconectes el cable ni cierres el programa** hasta que termine por completo.
 
