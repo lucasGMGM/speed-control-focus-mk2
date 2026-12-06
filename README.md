@@ -34,6 +34,33 @@ En el Focus II, los botones del control crucero **no funcionan por CAN-bus dentr
   - *Compatibilidad de volante:* los volantes Mk2 pre-restyling y Mk2.5 (restyling) usan distintos valores de resistencia en la escalera. Si el volante no coincide con la generación del GEM, las teclas pueden no responder o arrojar el DTC **P0578** tras la activación.
   - *Compatibilidad del GEM:* algunas variantes muy básicas de GEM carecen de soporte físico interno para esas entradas; si el cableado y la cinta están verificados (midiendo resistencia en $\Omega$ al pulsar cada botón) y aun así el GEM no emite pitido, conviene verificar si el módulo GEM instalado soporta control crucero.
 
+### Si no viene cableado: ubicación del conector azul (`C103`) y cableado `C896` ↔ `C103`
+
+Si al probar con el botón de la luneta térmica las teclas no pitan, seguí estas referencias verificadas para ubicar el conector azul detrás/debajo de la guantera y verificar o agregar los 2 hilos faltantes:
+
+1. **Bajo el volante (conector negro `C896` de la cinta espiral):** revisá si tiene **6 cables** o solo **4**. Si tiene 4, faltan los **pines 4 y 5**.
+2. **Detrás/debajo de la guantera (módulo GEM / fusiblera):** soltá las **dos trabas amarillas** y bajá la caja de fusibles. En el lateral izquierdo (al lado de los fusibles) está el **conector azul `C103`** de **32 pines** con traba roja interna y palanca negra.
+
+![Ubicación del conector azul C103 en el módulo GEM / fusiblera debajo de la guantera](images/00b_gem_ubicacion_c103.png)
+
+3. **Mapeo punto a punto:**
+   - **`C896` pin 4** ──► **`C103` pin 10** *(fila superior, numerada `1–16` de derecha a izquierda — cable `0,35 mm²` o `0,50 mm²`)*
+   - **`C896` pin 5** ──► **`C103` pin 18** *(fila inferior, numerada `17–32` de derecha a izquierda)*
+   - *(Nota: las teclas del volante forman una escalera puramente resistiva entre esos dos pines; en algunos diagramas aparece blanco en el 10 y marrón en el 18 y en otros al revés, pero al ser resistivo no afecta el funcionamiento).*
+
+![Pinout del conector azul C103 mostrando pines 10 y 18](images/00c_c103_pinout_10_18.png)
+
+4. **Terminales:** conviene conseguir en desarmadero o casa de encendido pines compatibles de ficha Ford (o recuperar pines de otra ficha Focus de desguace) para que calcen trabados dentro del conector `C896` y del `C103` sin riesgo de falsos contactos.
+
+#### Posteos y guías de referencia sobre el cableado
+- **Video tutorial en español (*zetta motor*):** [instalar control de crucero ford focus mk2 (YouTube)](https://www.youtube.com/watch?v=_RIyZPNiSSs)
+  - `00:10 – 01:42`: desmontaje bajo volante, conector negro `C896` de la cinta espiral e inserción de los pines **4 y 5**.
+  - `01:42 – 02:50`: tendido del par de cables por detrás del tablero hacia la guantera.
+  - `02:50 – 03:25`: cómo bajar la fusiblera/GEM (2 trabas amarillas), destrabar la palanca negra del **conector azul `C103`** y plano de los 32 pines marcando **10 y 18**.
+- **Ford Owners Club (Reino Unido — guía principal plataforma C1):** [Guide: Fitting Cruise Control Focus Mk2, Mk2.5 and Ford C-Max](https://www.fordownersclub.com/forums/topic/30008-guide-fitting-cruise-control-focus-mk2-mk25-and-ford-c-max/) (y discusión de pines faltantes en [página 30](https://www.fordownersclub.com/forums/topic/30008-guide-fitting-cruise-control-focus-mk2-mk25-and-ford-c-max/page/30/)) — detalla la verificación de cables marrón/blanco en `C103` pines 10 y 18 y compatibilidad del GEM (terminados en `DX` soportan crucero; algunos básicos `AX`/`BX` no).
+- **Focusclub.nl (Países Bajos — guía para Duratec HE):** [Originele Cruise Control achteraf inbouwen](https://focusclub.nl/index.php?threads/originele-cruise-control-achteraf-inbouwen.94486/) — confirma el circuito para motores **Duratec 2.0 HE** (`C896` pines 4 y 5 → conector azul `C103` pines 10 y 18; nota: en algunos Mk2.5 de última serie el conector azul puede variar de posición dentro del GEM).
+- **Diagrama eléctrico oficial completo (Focus Mk2 / Mk2.5):** [SlideShare — Ford Focus Mk2/2.5 (8M5T) Full Wiring Diagram](https://www.slideshare.net/slideshow/ford-focus-mk225ph8m5tfullwiringdiagram-1/230417049).
+
 ---
 
 ## 2. Interfaz OBD2 recomendada (y qué evitar)
