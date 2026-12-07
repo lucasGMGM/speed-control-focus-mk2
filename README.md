@@ -77,6 +77,18 @@ Si al probar con el botón de la luneta térmica las teclas no pitan, seguí est
   - *Nota práctica:* funciona excelente en **FORScan**; en versiones antiguas de **ELMConfig**, algunos usuarios reportan dificultades para la conmutación automática a MS-CAN. En ese caso se puede respaldar/configurar GEM y HEC con FORScan y dejar ELMConfig para la PCM (que opera sobre HS-CAN), o elegir un ELM327 USB con switch físico para hacer todo en ELMConfig.
 - **Evitar:** adaptadores Bluetooth/WiFi económicos o cables USB con chips clones inestables (ej. CH340 sin soporte real a 500 kbps). Una pérdida de paquetes durante la escritura de la PCM puede corromperla.
 
+### Cambiar el baudrate del ELM327 (si tu interfaz solo llega a 38400)
+
+> ⚠️ Información de referencia general (datasheet ELM327), no verificada con todos los clones. Muchos clones "v1.5" ignoran estos comandos. Un valor mal grabado puede dejar la interfaz inutilizable.
+
+1. **Programa para enviar comandos AT (Windows 11):** [Tera Term](https://github.com/TeraTermProject/teraterm/releases) (instalador `.exe` o `.zip`, "teraterm-x.xx.exe"). Alternativa: [PuTTY](https://www.putty.org/).
+2. Conectá la interfaz por USB, anotá el puerto COM en el *Administrador de dispositivos* y abrí Tera Term → *Serial* → ese COM, velocidad **38400**, 8N1, sin control de flujo. Activá *Setup → Terminal → Transmit: CR*.
+3. Verificá comunicación: `ATZ` → debe responder `ELM327 v…`.
+4. **Prueba temporal (no se guarda):** `AT BRD 23` (≈115200 bps; divisor `baud = 4000/hh` kbps, hh en hexadecimal). Si responde `OK`, cambiá Tera Term a la nueva velocidad: debe llegar `ELM327 v…`; confirmá enviando un carácter (CR). Si no hay respuesta, el chip vuelve a 38400 tras el timeout (`AT BRT` ajusta ese tiempo).
+5. **Cambio permanente (solo si el paso 4 funcionó):** `AT PP 0C SV 23` y luego `AT PP 0C ON` (o `AT PPS`), y reiniciá con `ATZ`. Para volver al valor de fábrica: `AT PP 0C OFF`.
+6. Si el módulo es Bluetooth (HC-05/HC-06), su UART también debe configurarse a la misma velocidad (`AT+UART=115200,0,0`). En interfaces USB con FTDI el límite no suele estar en el cable.
+7. Después ajustá la velocidad del puerto COM en FORScan/ELMConfig (*Configuración → Puerto serie*). Para escritura de PCM se recomienda el valor estable ya probado (ver Opción 1).
+
 ---
 
 ## 3. Software y precauciones críticas
